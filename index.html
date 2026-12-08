@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Bug Dictionary</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--moss:#2f5d3a;--fern:#5a9e4b;--mint:#e6f3d8;--sage:#bcd8a5;--bark:#4a3a2a;--petal:#f2a5b5;--paper:#fbfff4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--bark);background:var(--mint);
+ background-image:radial-gradient(circle at 10% 10%,#d5eabf 0 90px,transparent 91px),radial-gradient(circle at 92% 70%,#d5eabf 0 130px,transparent 131px);background-attachment:fixed}
+h1,h2,h3,button{font-family:Fredoka,Nunito,sans-serif}
+header{background:var(--moss);color:var(--paper);padding:20px 16px 34px;text-align:center;border-radius:0 0 50% 50%/0 0 28px 28px}
+h1{margin:0;font-size:2rem}
+header p{margin:4px 0 14px;color:var(--sage)}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{border:0;border-radius:999px;padding:10px 20px;font-size:1rem;cursor:pointer;background:var(--petal);color:var(--bark);transition:transform .15s}
+button:hover{transform:scale(1.05)}
+button.alt{background:var(--sage)}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--petal);outline-offset:3px}
+main{max-width:980px;margin:0 auto;padding:22px 16px 50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--paper);border:0;border-radius:24px;padding:14px;text-align:center;cursor:pointer;box-shadow:0 3px 0 var(--sage);font-family:Nunito}
+.card h3{margin:10px 0 2px;font-size:1.1rem;color:var(--moss)}
+.card small{font-style:italic}
+/* leaf-shaped photo frame */
+.leaf{width:100%;aspect-ratio:1;border-radius:50% 12% 50% 12%;overflow:hidden;background:var(--sage);display:grid;place-items:center;font-size:4.5rem;border:4px solid var(--fern)}
+.leaf img{width:100%;height:100%;object-fit:cover}
+.panel{background:var(--paper);border-radius:28px;padding:22px;box-shadow:0 3px 0 var(--sage)}
+.detail{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:24px;margin-top:14px}
+@media(max-width:700px){.detail{grid-template-columns:1fr}}
+.detail h2{margin:0;font-size:2rem;color:var(--moss)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--mint);border-radius:16px;padding:10px 12px}
+.stat b{display:block;font-size:.85rem;color:var(--fern)}
+ul.facts{padding-left:0;list-style:none}
+ul.facts li{padding-left:28px;margin:10px 0;position:relative}
+ul.facts li::before{content:"🍃";position:absolute;left:0}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{background:var(--mint);text-align:left;border-radius:18px}
+.opts button.right{background:var(--fern);color:#fff}
+.opts button.wrong{background:var(--petal)}
+.quizimg{max-width:240px;margin:0 auto}
+.hidden{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 My Bug Dictionary</h1>
+  <p>Eight favorites, tiny and wonderful</p>
+  <div class="bar">
+    <button class="alt" id="home">All bugs</button>
+    <button id="rand">Surprise me</button>
+    <button class="alt" id="quiz">Bug quiz</button>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+// To add a bug, add one entry here. Put photos in images/ and match the "img" name.
+const BUGS = [
+ {name:"Atlas moth",latin:"Attacus atlas",emoji:"🦋",img:"images/atlas-moth.jpg",
+  stats:{Type:"Insect",Size:"Wingspan up to ~25 cm",Lifespan:"1–2 weeks as an adult",Legs:"6"},
+  facts:["It's one of the largest moths in the world by wing area.","The wing tips look like snake heads, which helps scare off predators.","Adults have no working mouth, so they live off fat stored as caterpillars.","It lives in the tropical forests of Asia."]},
+ {name:"Death's head moth",latin:"Acherontia",emoji:"💀",img:"images/deaths-head-moth.jpg",
+  stats:{Type:"Insect",Size:"Wingspan ~9–13 cm",Lifespan:"Weeks to a few months",Legs:"6"},
+  facts:["The pattern on its back looks like a human skull.","It can squeak by forcing air through its mouthparts.","It sneaks into beehives to steal honey.","Its caterpillars are big, plump, and often bright yellow-green."]},
+ {name:"Leafcutter ant",latin:"Atta & Acromyrmex",emoji:"🐜",img:"images/leafcutter-ant.jpg",
+  stats:{Type:"Insect",Size:"Workers ~2–14 mm",Lifespan:"Queens: 10+ years",Legs:"6"},
+  facts:["They don't eat the leaves. They use them to grow a fungus farm.","A colony can hold millions of ants.","Workers carry pieces many times their own weight.","Different-sized workers do different jobs, from farming to guarding."]},
+ {name:"Io moth caterpillar",latin:"Automeris io",emoji:"🐛",img:"images/io-moth-caterpillar.jpg",
+  stats:{Type:"Insect (larva)",Size:"Up to ~6 cm",Lifespan:"A couple of months as a caterpillar",Legs:"6 true legs + prolegs"},
+  facts:["Its green spines sting, so look but don't touch.","The adult moth flashes big eyespots on its hindwings to startle birds.","Young caterpillars travel in single file.","It's native to North America, particularly my native town in South Carolina!"]},
+ {name:"Roly poly & isopods",latin:"Isopoda",emoji:"🪲",img:"images/isopod.jpg",
+  stats:{Type:"Crustacean",Size:"~1–2 cm",Lifespan:"A few years",Legs:"14"},
+  facts:["They're crustaceans, more closely related to shrimp than to insects.","They breathe with gill-like structures, so they need damp places.","Pill bugs can curl into a perfect ball. Many other isopods can't.","They help break down dead leaves and wood."]},
+ {name:"Praying mantis",latin:"Mantodea",emoji:"🦗",img:"images/praying-mantis.jpg",
+  stats:{Type:"Insect",Size:"~5–15 cm",Lifespan:"About 1 year",Legs:"6"},
+  facts:["It can turn its head nearly 180°, which is rare for an insect.","Its front legs snap shut on prey in a fraction of a second.","Many species have just one ear, on the underside of the body.","Some species mimic flowers or dead leaves to hide."]},
+ {name:"Jumping spider",latin:"Salticidae",emoji:"🕷️",img:"images/jumping-spider.jpg",
+  stats:{Type:"Arachnid",Size:"Mostly ~4–15 mm",Lifespan:"~1–2 years",Legs:"8"},
+  facts:["It has eight eyes, with two big ones facing forward for sharp vision.","It can leap many times its own body length.","It trails a silk safety line, like a climber's rope.","Instead of a web, it stalks and pounces on prey."]},
+ {name:"Rose-hair tarantula",latin:"Grammostola rosea",emoji:"🌸",img:"images/rose-hair-tarantula.jpg",
+  stats:{Type:"Arachnid",Size:"Leg span ~13 cm",Lifespan:"Females: 15–20 years",Legs:"8"},
+  facts:["It comes from the dry regions of Chile.","It flicks itchy hairs from its abdomen to defend itself.","It's known for being calm, and can go months without eating.","Females live far longer than males."]}
+];
+
+const app = document.getElementById("app");
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => [...a].sort(()=>Math.random()-.5);
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function photo(b){
+  const d=document.createElement("div"); d.className="leaf";
+  const base=b.img.replace(/\.\w+$/,"");
+  const exts=["jpg","jpeg","png","webp","JPG","JPEG","PNG","webp","avif","gif"];
+  let k=0;
+  const i=new Image(); i.alt=b.name;
+  i.onerror=()=>{ k++; if(k<exts.length){i.src=base+"."+exts[k];} else {i.remove(); d.textContent=b.emoji;} };
+  i.src=base+"."+exts[0];
+  d.appendChild(i); return d;
+}
+
+function showGrid(){
+  app.innerHTML='<div class="grid"></div>';
+  const g=app.firstChild;
+  BUGS.forEach((b,idx)=>{
+    const c=document.createElement("button"); c.className="card";
+    c.append(photo(b));
+    c.insertAdjacentHTML("beforeend",`<h3>${esc(b.name)}</h3><small>${esc(b.latin)}</small>`);
+    c.onclick=()=>showDetail(idx);
+    g.appendChild(c);
+  });
+}
+
+function showDetail(idx){
+  const b=BUGS[idx];
+  app.innerHTML=`<button class="alt" id="back">← Back to all bugs</button>
+  <div class="panel detail"><div id="ph"></div><div>
+    <h2>${esc(b.name)}</h2><em>${esc(b.latin)}</em>
+    <div class="stats">${Object.entries(b.stats).map(([k,v])=>`<div class="stat"><b>${k}</b>${esc(v)}</div>`).join("")}</div>
+    <h3>Fun facts</h3><ul class="facts">${b.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+  </div></div>`;
+  document.getElementById("ph").append(photo(b));
+  document.getElementById("back").onclick=showGrid;
+  scrollTo(0,0);
+}
+
+/* Quiz: 5 rounds, mixing photo and fact questions */
+function startQuiz(){
+  let n=0, score=0;
+  const next=()=>{
+    if(n===5){
+      app.innerHTML=`<div class="panel"><h2>You got ${score} out of 5! ${score>=4?"🌟":"🌱"}</h2>
+      <div class="bar" style="justify-content:flex-start"><button id="again">Play again</button><button class="alt" id="all">All bugs</button></div></div>`;
+      document.getElementById("again").onclick=startQuiz;
+      document.getElementById("all").onclick=showGrid; return;
+    }
+    n++;
+    const ans=pick(BUGS), isPhoto=Math.random()<.5;
+    const opts=shuffle([ans,...shuffle(BUGS.filter(x=>x!==ans)).slice(0,3)]);
+    app.innerHTML=`<div class="panel"><h3>Question ${n} of 5</h3>
+      <div id="q"></div><div class="opts"></div></div>`;
+    const q=document.getElementById("q");
+    if(isPhoto){
+      q.innerHTML="<p>Which bug is this?</p>";
+      const w=document.createElement("div"); w.className="quizimg"; w.append(photo(ans)); q.append(w);
+    } else {
+      q.innerHTML=`<p>Which bug does this describe?</p><p><b>${esc(pick(ans.facts))}</b></p>`;
+    }
+    const box=app.querySelector(".opts");
+    opts.forEach(o=>{
+      const bt=document.createElement("button"); bt.textContent=o.name;
+      bt.onclick=()=>{
+        box.querySelectorAll("button").forEach(x=>{x.disabled=true;
+          if(x.textContent===ans.name)x.classList.add("right");});
+        if(o===ans)score++; else bt.classList.add("wrong");
+        const nx=document.createElement("button"); nx.textContent=n===5?"See score":"Next";
+        nx.onclick=next; box.append(nx); nx.focus();
+      };
+      box.append(bt);
+    });
+  };
+  next();
+}
+
+document.getElementById("home").onclick=showGrid;
+document.getElementById("rand").onclick=()=>showDetail(Math.floor(Math.random()*BUGS.length));
+document.getElementById("quiz").onclick=startQuiz;
+showGrid();
+</script>
+</body>
+</html>
